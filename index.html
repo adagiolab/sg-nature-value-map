@@ -41,12 +41,27 @@ thead th{font-size:12px;color:#3F5A4C;background:#F1F4EF}
 .legend{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .legend div{display:flex;align-items:center;gap:8px}
 .sw{width:16px;height:16px;border-radius:4px;flex:none}
-.ramp{display:flex;height:10px;border-radius:5px;overflow:hidden}.ramp i{flex:1}
+.ramp{display:flex;height:10px;border-radius:5px;overflow:hidden}.ramp i{flex:1;align-self:stretch}
 .note{font-size:12px;color:#5C665F;margin:0}
 ul.plain{margin:0;padding-left:18px;font-size:13px}
 .leaflet-container{font-family:Inter,sans-serif}
 .leaflet-tooltip{font:500 12px Inter,sans-serif}
 @media(max-width:900px){aside{max-width:none;max-height:none;border-left:0;border-top:1px solid #DDE0D9}}
+.nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nav .sep{width:1px;height:24px;background:#3F6A55;margin:0 4px}
+#about{flex:1;overflow-y:auto;padding:32px 20px 48px}
+#about[hidden],main[hidden]{display:none}
+.about{max-width:880px;margin:0 auto;background:#fff;border:1px solid #DDE0D9;border-radius:12px;padding:32px clamp(20px,4vw,44px)}
+.about h2{font-size:26px;line-height:1.2;margin:0 0 12px;color:#123A2B}
+.about h3{font-size:19px;margin:32px 0 10px;color:#123A2B}
+.about p{margin:0 0 12px;max-width:72ch}
+.about ol{margin:0 0 12px;padding-left:22px;max-width:72ch}
+.about li{margin-bottom:6px}
+.about .tw{overflow-x:auto;margin:4px 0 16px}
+.about table{min-width:600px}
+.about tbody th{font-weight:600;color:#17201B}
+.about .chk{font-size:11px;font-weight:600;color:#8A3B0B;background:#FBE7D6;border-radius:4px;padding:0 4px;white-space:nowrap}
+.about a{color:#1E5B43}
 </style>
 </head>
 <body>
@@ -55,11 +70,58 @@ ul.plain{margin:0;padding-left:18px;font-size:13px}
 <h1>What does this green space do for Singapore?</h1>
 <p>Prototype for planners · park boundaries from NParks (Jan 2026), planning areas from URA Master Plan 2019</p>
 </div>
+<div class="nav">
 <div class="seg" role="group" aria-label="Map layer">
 <button type="button" id="lyParks" aria-pressed="true">Parks and reserves</button>
 <button type="button" id="lyCover" aria-pressed="false">Park cover by planning area</button>
 </div>
+<span class="sep" aria-hidden="true"></span>
+<div class="seg"><button type="button" id="aboutBtn" aria-pressed="false">About</button></div>
+</div>
 </header>
+<section id="about" hidden aria-labelledby="aboutTitle">
+<div class="about">
+<h2 id="aboutTitle">About this prototype</h2>
+
+<h3>Summary</h3>
+<p>Planners at URA, PUB, HDB and NParks weigh costed development and drains against green land with no figure attached. Build a site-level ecosystem services profile for them first. It would run existing open models (NCS2020, InVEST) on Singapore’s open ecosystem map and show cooling, runoff, carbon, air quality, recreation and social value for any site, in physical units with S$ where a local study exists and a labelled proxy where none does.</p>
+<p>The pieces exist but are scattered. NUS and ETH researchers have published Singapore values, such as S$47.14 million a year in energy savings from urban cooling (Ramsay et al., 2025). No agency values ecosystem services explicitly today (Carrasco, 2024). The same pipeline can later support scenario comparison and a yearly green account.</p>
+
+<h3>Problems agencies face</h3>
+<p>Agencies that plan land and infrastructure make trade-offs where development and grey infrastructure carry costed figures and nature carries none. The pain points below come from published Singapore sources. Each needs confirming in planner interviews.</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">Agency and decision</th><th scope="col">Pain point</th><th scope="col">Evidence</th><th scope="col">What the tool gives</th></tr></thead>
+<tbody>
+<tr><th scope="row">URA: Master Plan and land-use reviews</th><td>A forest patch or park weighed against development shows up as qualitative notes beside costed revenues</td><td>No agency values ecosystem services explicitly (Carrasco, 2024)</td><td>A site profile in physical units and S$ to set beside development figures</td></tr>
+<tr><th scope="row">PUB: drainage and flood control</th><td>Detention tanks and drains have known capital costs; the runoff green cover holds back gets no credit</td><td>Detention storage costs S$1,200–6,000 per m³ (proxy); no Singapore S$ value for flood control</td><td>m³ retained per site, priced at the replacement cost of storage</td></tr>
+<tr><th scope="row">PUB: coastal protection</th><td>Hard defences are estimated at S$100 billion over 50–100 years, with no figure for the protection mangroves already give</td><td>MSE (2020); Friess et al. (2016)</td><td>Mangrove carbon now; avoided defence cost once PUB has a cost per km</td></tr>
+<tr><th scope="row">HDB: estate design</th><td>Tree loss raises heat and energy use, and is not estimated site by site <span class="chk">CHECK with HDB</span></td><td>S$47.14 million a year in cooling savings across public housing (Ramsay et al., 2025)</td><td>Site cooling in °C and energy saved in S$</td></tr>
+<tr><th scope="row">NParks: Biodiversity Impact Assessments and park planning</th><td>Assessments cover species and habitats; services to people may be left out <span class="chk">CHECK the guidelines</span></td><td>NParks BIA guidelines</td><td>A services section that plugs into the assessment</td></tr>
+<tr><th scope="row">MSE and NCCS: climate targets</th><td>Carbon in mangroves and forests is not tracked year to year by site</td><td>The open ecosystem map stops at 2018 imagery</td><td>A yearly green account in SEEA format</td></tr>
+</tbody></table></div>
+<p>The tool answers these problems with three jobs:</p>
+<ol>
+<li><strong>Put a value on it.</strong> Estimate what a site’s ecosystem services are worth, in physical units (tonnes of carbon, degrees of cooling, cubic metres of runoff held) and, where a defensible method exists, in dollars.</li>
+<li><strong>Track it over time.</strong> Show how green cover and the services it provides change year to year, by planning area or site.</li>
+<li><strong>Make it visible.</strong> Present the values so non-specialists in a planning meeting can see what is at stake in one view.</li>
+</ol>
+
+<h3>Ecosystem services that matter in Singapore</h3>
+<p>Seven services stand out for Singapore planning: cooling, flood and runoff control, carbon storage, recreation and mental health, social value, air quality, and coastal protection. The six biophysical ones match what NUS researchers model nationally, the six services in Tan et al. (2021), and what Singapore stakeholders rated most important in a Natural Capital Singapore survey (<a href="https://thedocs.worldbank.org/en/doc/121bbc62d189f941efcb8589ba132e49-0070012024/original/4-Translated-Singapore-LR-Carrasco.pdf" target="_blank" rel="noopener">Carrasco, 2024</a>).</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">Service</th><th scope="col">Why it matters here</th><th scope="col">Unit to measure</th></tr></thead>
+<tbody>
+<tr><th scope="row">Urban cooling</th><td>Year-round heat; residents state a willingness to pay for each degree of cooling near home</td><td>°C reduction; energy saved (S$)</td></tr>
+<tr><th scope="row">Runoff retention and flood control</th><td>Intense tropical storms on mostly sealed surfaces; Central Catchment was designed for water regulation</td><td>m³ retained per storm</td></tr>
+<tr><th scope="row">Carbon storage</th><td>Mangroves and forests hold dense stocks; relevant to national climate targets</td><td>tonnes C or CO₂e</td></tr>
+<tr><th scope="row">Recreation and mental health</th><td>High park use; rated among the most important services by stakeholders</td><td>visits; consumer surplus (S$)</td></tr>
+<tr><th scope="row">Social value: community engagement, cohesion, social ties</th><td>Shared green spaces bring neighbours together; NParks’ <a href="https://www.clc.gov.sg/docs/default-source/urban-solutions/urb-sol-iss-3-pdfs/case-study-singapore-community-in-bloom.pdf" target="_blank" rel="noopener">Community in Bloom</a> had over 600 community gardens and some 20,000 resident gardeners by 2013. The 2025 natural capital assessment names residents’ relational values with nature as a finding</td><td>volunteer and participant counts; survey scores for trust and sense of community; no Singapore S$ value found</td></tr>
+<tr><th scope="row">Air quality</th><td>PM10 removal by vegetation</td><td>kg PM10 removed per year</td></tr>
+<tr><th scope="row">Coastal protection and erosion control</th><td>Sea-level rise on a low-lying island; mangroves attenuate waves</td><td>m of coast protected; tonnes of soil retained</td></tr>
+</tbody></table></div>
+<p>Food, wood and other provisioning services rated lowest in the same survey and can be left out of a first version. Treat biodiversity as the condition that sustains these services; NParks’ Biodiversity Impact Assessment guidelines already cover it.</p>
+</div>
+</section>
 <main>
 <div id="map" role="application" aria-label="Map of Singapore"></div>
 <aside id="panel" aria-live="polite"></aside>
@@ -171,8 +233,16 @@ function setMode(m) {
   if (m === 'parks') { map.removeLayer(cover); parks.addTo(map); } else { map.removeLayer(parks); cover.addTo(map); }
   selected = null; parks.resetStyle(); home();
 }
-document.getElementById('lyParks').onclick = () => setMode('parks');
-document.getElementById('lyCover').onclick = () => setMode('cover');
+const mainEl = document.querySelector('main'), aboutEl = document.getElementById('about'), aboutBtn = document.getElementById('aboutBtn');
+function showAbout(on) {
+  aboutEl.hidden = !on; mainEl.hidden = on;
+  aboutBtn.setAttribute('aria-pressed', on);
+  if (on) { aboutEl.scrollTop = 0; document.getElementById('lyParks').setAttribute('aria-pressed', false); document.getElementById('lyCover').setAttribute('aria-pressed', false); }
+}
+aboutBtn.onclick = () => { if (aboutEl.hidden) showAbout(true); else { showAbout(false); setMode(mode); map.invalidateSize(); } };
+const toMap = m => { const was = !aboutEl.hidden; showAbout(false); setMode(m); if (was) map.invalidateSize(); };
+document.getElementById('lyParks').onclick = () => toMap('parks');
+document.getElementById('lyCover').onclick = () => toMap('cover');
 
 // Drawing a site
 let drawing = false, pts = [], drawLayer = L.layerGroup().addTo(map);
