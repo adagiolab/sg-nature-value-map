@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nature value map prototype</title>
+<meta name="claude:search" content="Interactive map of Singapore showing NParks parks and nature reserves and URA planning areas. Click a park to see its ecosystem services with an evidence label on each value, view park cover by planning area, or draw a site boundary to measure how much of it is parkland. A planner-facing prototype for valuing nature.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 Inter,system-ui,sans-serif;color:#17201B;background:#F5F6F2;display:flex;flex-direction:column}
+header{background:#123A2B;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:19px;font-weight:700}
+header p{margin:0;font-size:13px;color:#CFE3D6}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #7FA592;background:transparent;color:#fff;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#123A2B;border-color:#fff}
+main{flex:1;display:flex;flex-wrap:wrap;min-height:0}
+#map{flex:999 1 520px;min-height:420px;background:#BFD7E3}
+aside{flex:1 1 380px;max-width:520px;background:#fff;border-left:1px solid #DDE0D9;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 66px)}
+aside h2{margin:0;font-size:22px;line-height:1.2}
+.sub{margin:0;color:#47524B;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{border:1px solid #DDE0D9;border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;line-height:1.2}
+.kpi span{font-size:12px;color:#47524B}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools .btn{color:#123A2B;border-color:#1E5B43}
+.tools .btn.primary{background:#1E5B43;color:#fff}
+.btn:focus-visible,.seg button:focus-visible{outline:3px solid #F2B84B;outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:9px 6px;border-bottom:1px solid #E6E8E3}
+thead th{font-size:12px;color:#3F5A4C;background:#F1F4EF}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.study{background:#DCEFE4;color:#14482F}.proxy{background:#FBE7D6;color:#8A3B0B}.todo{background:#ECEDEA;color:#4A514C}
+.src{display:block;font-size:11px;color:#5C665F;margin-top:3px}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.legend div{display:flex;align-items:center;gap:8px}
+.sw{width:16px;height:16px;border-radius:4px;flex:none}
+.ramp{display:flex;height:10px;border-radius:5px;overflow:hidden}.ramp i{flex:1}
+.note{font-size:12px;color:#5C665F;margin:0}
+ul.plain{margin:0;padding-left:18px;font-size:13px}
+.leaflet-container{font-family:Inter,sans-serif}
+.leaflet-tooltip{font:500 12px Inter,sans-serif}
+@media(max-width:900px){aside{max-width:none;max-height:none;border-left:0;border-top:1px solid #DDE0D9}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1>What does this green space do for Singapore?</h1>
+<p>Prototype for planners · park boundaries from NParks (Jan 2026), planning areas from URA Master Plan 2019</p>
+</div>
+<div class="seg" role="group" aria-label="Map layer">
+<button type="button" id="lyParks" aria-pressed="true">Parks and reserves</button>
+<button type="button" id="lyCover" aria-pressed="false">Park cover by planning area</button>
+</div>
+</header>
+<main>
+<div id="map" role="application" aria-label="Map of Singapore"></div>
+<aside id="panel" aria-live="polite"></aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d = 1) => Number(n).toLocaleString('en-SG', {maximumFractionDigits: d});
+const panel = document.getElementById('panel');
+
+const map = L.map('map', {minZoom: 11, maxZoom: 18, maxBounds: [[1.144, 103.535], [1.494, 104.502]], zoomSnap: 0.5}).setView([1.355, 103.82], 11.5);
+map.attributionControl.setPrefix(false).addAttribution('Boundaries: <a href="https://data.gov.sg/" target="_blank" rel="noopener">data.gov.sg</a> (NParks, URA) · <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+const land = L.geoJSON(PA, {interactive: false, style: {color: '#FFFFFF', weight: 1, fillColor: '#E4E2DA', fillOpacity: 1}}).addTo(map);
+
+// Evidence per service; values from the concept doc. Proxy = no valuation study.
+const REC = {
+  PKWR018: ['S$54.7–66.8 million a year (whole of Jurong Lake Gardens)', 'study', 'Jaung and Carrasco (2020), travel cost'],
+  NRNP03: ['S$6.9–9.1 million a year', 'study', 'Jaung and Carrasco (2020), travel cost']
+};
+function services(p) {
+  const rec = REC[p.id] || (/Chinese Gardens/.test(p.n) ? REC.PKWR018 : null);
+  return [
+    ['Urban cooling', 'HDB, URA', 'Model run needed (InVEST Urban Cooling)', 'Not valued yet', 'todo', 'Method from Ramsay et al. (2025)'],
+    ['Runoff retention', 'PUB', 'Model run needed (NCS2020 runoff)', 'S$1,200–6,000 per m³ held', 'proxy', 'Replacement cost of a detention tank'],
+    ['Carbon storage', 'MSE, NCCS', 'Model run needed (carbon stock)', 'S$45 per t CO₂e', 'proxy', '2026 carbon tax rate'],
+    rec ? ['Recreation', 'NParks, URA', 'Visits from mobile phone data', rec[0], rec[1], rec[2]]
+        : ['Recreation', 'NParks, URA', 'Visitor data needed', 'Not valued yet', 'todo', 'Travel cost method once visits are known'],
+    ['Social value', 'NParks', 'Survey or programme records needed', 'S$30 per volunteer hour', 'proxy', 'Median wage (MOM, 2025)'],
+    ['Air quality', 'MSE', 'Model run needed (NCS2020 PM10)', '£114 per kg PM2.5 (S$ rate to check)', 'proxy', 'UK damage cost (DEFRA, 2025)'],
+    ['Coastal protection', 'PUB', 'Coastal sites only (InVEST Coastal Vulnerability)', 'No amount yet', 'todo', 'Needs a PUB cost per km of defence']
+  ];
+}
+const LABEL = {study: 'Singapore study', proxy: 'Proxy, no study', todo: 'Not yet modelled'};
+function table(rows) {
+  return `<table><thead><tr><th scope="col">Service</th><th scope="col">Physical</th><th scope="col">Value (S$)</th></tr></thead><tbody>${
+    rows.map(r => `<tr><th scope="row">${esc(r[0])}<span class="src">${esc(r[1])}</span></th><td>${esc(r[2])}</td><td><strong>${esc(r[3])}</strong><br><span class="chip ${r[4]}">${LABEL[r[4]]}</span><span class="src">${esc(r[5])}</span></td></tr>`).join('')
+  }</tbody></table>`;
+}
+function kpis(rows) {
+  const c = k => rows.filter(r => r[4] === k).length;
+  return `<div class="kpis"><div class="kpi"><b style="color:#14482F">${c('study')}</b><span>S$ values from a Singapore study</span></div><div class="kpi"><b style="color:#8A3B0B">${c('proxy')}</b><span>Proxy rates, no study</span></div><div class="kpi"><b style="color:#4A514C">${c('todo')}</b><span>Services still to model</span></div></div>`;
+}
+const TOOLS = `<div class="tools"><button type="button" class="btn primary" data-act="draw">Draw a site</button><button type="button" class="btn" data-act="home">Back to overview</button></div>`;
+const FOOT = `<p class="note">Values use different methods and years, so the tool never adds them up. Proxy rates are not backed by any valuation study. Park boundaries cover NParks parks and reserves only, not all green cover.</p>`;
+
+// Overview
+const totalHa = PARKS.features.reduce((s, f) => s + f.properties.ha, 0);
+const resHa = PARKS.features.filter(f => f.properties.r).reduce((s, f) => s + f.properties.ha, 0);
+function home() {
+  clearDraw();
+  const legend = mode === 'parks'
+    ? `<div class="legend"><div><span class="sw" style="background:#1E5B43"></span>Nature reserve</div><div><span class="sw" style="background:#7DBE8F"></span>Park, garden or playground</div></div>`
+    : `<div class="legend"><div>Share of planning area inside NParks parks and reserves</div><div class="ramp">${RAMP.map(c => `<i style="background:${c}"></i>`).join('')}</div><div style="justify-content:space-between"><span>0%</span><span>40%+</span></div></div>`;
+  panel.innerHTML = `<h2>Singapore’s parks and reserves</h2>
+  <p class="sub">${fmt(PARKS.features.length, 0)} NParks sites covering ${fmt(totalHa, 0)} ha, of which ${fmt(resHa, 0)} ha are nature reserves.</p>
+  ${legend}
+  <p style="margin:0">Click a park to see what it does for people and what each figure rests on. Or draw your own site boundary.</p>
+  <div class="tools"><button type="button" class="btn primary" data-act="draw">Draw a site</button></div>
+  ${FOOT}`;
+}
+
+// Parks layer
+let selected = null;
+const parkStyle = f => ({color: f.properties.r ? '#123A2B' : '#3E8A58', weight: 1, fillColor: f.properties.r ? '#1E5B43' : '#7DBE8F', fillOpacity: 0.6});
+const parks = L.geoJSON(PARKS, {
+  style: parkStyle,
+  onEachFeature: (f, l) => {
+    l.bindTooltip(esc(f.properties.n), {sticky: true});
+    l.on('click', e => { if (drawing) return; L.DomEvent.stop(e); showPark(f, l); });
+  }
+});
+function showPark(f, l) {
+  if (selected) parks.resetStyle(selected);
+  selected = l; l.setStyle({color: '#F2B84B', weight: 3, fillOpacity: 0.75}); l.bringToFront();
+  const p = f.properties, rows = services(p);
+  panel.innerHTML = `<h2>${esc(p.n)}</h2>
+  <p class="sub">${p.r ? 'Nature reserve' : 'Park'} · ${fmt(p.ha, 1)} ha · ${esc(p.pa || 'Outside planning areas')}</p>
+  ${kpis(rows)}${table(rows)}${TOOLS}${FOOT}`;
+}
+
+// Planning area cover layer
+const RAMP = ['#F1F4EF', '#CFE5D4', '#9FCCAB', '#5FA87A', '#2E7D52', '#14482F'];
+const coverColor = s => RAMP[Math.min(5, Math.floor(s / 8))];
+const cover = L.geoJSON(PA, {
+  style: f => ({color: '#5C665F', weight: 0.8, fillColor: coverColor(f.properties.share), fillOpacity: 0.75}),
+  onEachFeature: (f, l) => {
+    l.bindTooltip(`${esc(f.properties.n)}: ${fmt(f.properties.share)}%`, {sticky: true});
+    l.on('click', e => { if (drawing) return; L.DomEvent.stop(e); showArea(f); });
+  }
+});
+function showArea(f) {
+  const p = f.properties;
+  const top = PARKS.features.filter(x => x.properties.pa === p.n).sort((a, b) => b.properties.ha - a.properties.ha).slice(0, 5);
+  panel.innerHTML = `<h2>${esc(p.n)}</h2>
+  <p class="sub">${esc(p.rg)} · ${fmt(p.ha, 0)} ha</p>
+  <div class="kpis"><div class="kpi"><b>${fmt(p.parkHa, 0)}</b><span>ha of parks and reserves</span></div><div class="kpi"><b>${fmt(p.share)}%</b><span>of the planning area</span></div><div class="kpi"><b>${PARKS.features.filter(x => x.properties.pa === p.n).length}</b><span>NParks sites</span></div></div>
+  ${top.length ? `<div><strong>Largest sites</strong><ul class="plain">${top.map(x => `<li>${esc(x.properties.n)} (${fmt(x.properties.ha)} ha)</li>`).join('')}</ul></div>` : ''}
+  <p style="margin:0">A yearly run of this layer from satellite imagery would show how cover changes between Master Plan reviews.</p>
+  ${TOOLS}${FOOT}`;
+}
+
+let mode = 'parks';
+function setMode(m) {
+  mode = m;
+  document.getElementById('lyParks').setAttribute('aria-pressed', m === 'parks');
+  document.getElementById('lyCover').setAttribute('aria-pressed', m === 'cover');
+  if (m === 'parks') { map.removeLayer(cover); parks.addTo(map); } else { map.removeLayer(parks); cover.addTo(map); }
+  selected = null; parks.resetStyle(); home();
+}
+document.getElementById('lyParks').onclick = () => setMode('parks');
+document.getElementById('lyCover').onclick = () => setMode('cover');
+
+// Drawing a site
+let drawing = false, pts = [], drawLayer = L.layerGroup().addTo(map);
+const KX = 111289, KY = 110574; // metres per degree at 1.35°N
+function ringArea(r) { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] * KX) * (r[i][1] * KY) - (r[i][0] * KX) * (r[j][1] * KY); return Math.abs(a / 2); }
+function inRing(x, y, r) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+const polys = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+const inGeom = (x, y, g) => polys(g).some(p => inRing(x, y, p[0]) && !p.slice(1).some(h => inRing(x, y, h)));
+PARKS.features.forEach(f => { const b = L.geoJSON(f).getBounds(); f.bb = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; });
+PA.features.forEach(f => { const b = L.geoJSON(f).getBounds(); f.bb = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; });
+const hit = (f, x, y) => x >= f.bb[0] && x <= f.bb[2] && y >= f.bb[1] && y <= f.bb[3] && inGeom(x, y, f.geometry);
+
+function clearDraw() { drawing = false; pts = []; drawLayer.clearLayers(); map.getContainer().style.cursor = ''; }
+function startDraw() {
+  clearDraw(); drawing = true; map.getContainer().style.cursor = 'crosshair';
+  if (selected) { parks.resetStyle(selected); selected = null; }
+  panel.innerHTML = `<h2>Draw a site</h2><p style="margin:0">Click on the map to place each corner of the site boundary. Place at least three, then finish.</p>
+  <p class="sub" id="ptCount">0 corners placed</p>
+  <div class="tools"><button type="button" class="btn primary" data-act="finish">Finish site</button><button type="button" class="btn" data-act="home">Cancel</button></div>`;
+}
+map.on('click', e => {
+  if (!drawing) return;
+  pts.push([e.latlng.lng, e.latlng.lat]);
+  drawLayer.clearLayers();
+  L.polygon(pts.map(p => [p[1], p[0]]), {color: '#C2571A', weight: 2, dashArray: '5 4', fillOpacity: 0.12}).addTo(drawLayer);
+  pts.forEach(p => L.circleMarker([p[1], p[0]], {radius: 5, color: '#C2571A', fillColor: '#fff', fillOpacity: 1, weight: 2}).addTo(drawLayer));
+  const c = document.getElementById('ptCount'); if (c) c.textContent = `${pts.length} corner${pts.length === 1 ? '' : 's'} placed`;
+});
+function finishDraw() {
+  if (pts.length < 3) { const c = document.getElementById('ptCount'); if (c) c.textContent = 'Place at least three corners first'; return; }
+  drawing = false; map.getContainer().style.cursor = '';
+  const ring = pts.concat([pts[0]]);
+  drawLayer.clearLayers();
+  L.polygon(ring.map(p => [p[1], p[0]]), {color: '#C2571A', weight: 3, fillOpacity: 0.12}).addTo(drawLayer);
+  const ha = ringArea(ring) / 1e4;
+  // Sample a grid inside the site to estimate overlap with parks and planning areas
+  const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const N = 70, hitPark = new Map(), hitPA = new Map(); let inside = 0, green = 0, res = 0;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = x0 + (i + 0.5) * (x1 - x0) / N, y = y0 + (j + 0.5) * (y1 - y0) / N;
+    if (!inRing(x, y, ring)) continue;
+    inside++;
+    const pk = PARKS.features.find(f => hit(f, x, y));
+    if (pk) { green++; if (pk.properties.r) res++; hitPark.set(pk.properties.n, (hitPark.get(pk.properties.n) || 0) + 1); }
+    const pa = PA.features.find(f => hit(f, x, y));
+    if (pa) hitPA.set(pa.properties.n, (hitPA.get(pa.properties.n) || 0) + 1);
+  }
+  const share = inside ? green / inside : 0;
+  const names = [...hitPark.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const pas = [...hitPA.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  const rows = services({id: '', n: ''});
+  panel.innerHTML = `<h2>Drawn site</h2>
+  <p class="sub">${fmt(ha, 1)} ha · ${esc(pas.join(', ') || 'Outside planning areas')}</p>
+  <div class="kpis"><div class="kpi"><b>${fmt(ha * share, 1)}</b><span>ha inside parks and reserves</span></div><div class="kpi"><b>${fmt(100 * share, 0)}%</b><span>of the site</span></div><div class="kpi"><b>${fmt(ha * (inside ? res / inside : 0), 1)}</b><span>ha of nature reserve</span></div></div>
+  ${names.length ? `<div><strong>Parks inside the site</strong><ul class="plain">${names.map(n => `<li>${esc(n[0])}</li>`).join('')}</ul></div>` : '<p style="margin:0">No NParks park or reserve falls inside this site.</p>'}
+  <p style="margin:0">Once NCS2020 and InVEST run on the ecosystem map, each service below gets a figure for this boundary. Until then the table shows the rate or method that would apply.</p>
+  ${table(rows)}
+  <div class="tools"><button type="button" class="btn primary" data-act="draw">Draw another site</button><button type="button" class="btn" data-act="home">Back to overview</button></div>
+  <p class="note">Overlap estimated from a ${N} × ${N} sample grid.</p>${FOOT}`;
+}
+panel.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act;
+  if (a === 'draw') startDraw(); else if (a === 'finish') finishDraw(); else if (a === 'home') { if (selected) { parks.resetStyle(selected); selected = null; } home(); }
+});
+
+parks.addTo(map);
+home();
+}
+</script>
+</body>
+</html>
