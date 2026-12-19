@@ -21,13 +21,15 @@ header p{margin:0;font-size:13px;color:#CFE3D6}
 .seg button[aria-pressed=true]{background:#fff;color:#123A2B;border-color:#fff}
 main{flex:1;display:flex;flex-wrap:wrap;min-height:0}
 #map{flex:999 1 520px;min-height:420px;background:#BFD7E3}
-aside{flex:1 1 380px;max-width:520px;background:#fff;border-left:1px solid #DDE0D9;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 66px)}
+aside{flex:1 1 380px;max-width:520px;background:#fff;border-left:1px solid #DDE0D9;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:20px;max-height:calc(100vh - 66px)}
 aside h2{margin:0;font-size:22px;line-height:1.2}
 .sub{margin:0;color:#47524B;font-size:13px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpi{border:1px solid #DDE0D9;border-radius:10px;padding:10px 12px}
-.kpi b{display:block;font-size:22px;line-height:1.2}
-.kpi span{font-size:12px;color:#47524B}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis.sc{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpis.sc .kpi:last-child{grid-column:1/-1}
+.kpi{border:1px solid #DDE0D9;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.kpi b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi span{display:block;font-size:12px;line-height:1.35;color:#47524B}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 .tools .btn{color:#123A2B;border-color:#1E5B43}
 .tools .btn.primary{background:#1E5B43;color:#fff}
@@ -37,23 +39,31 @@ th,td{text-align:left;vertical-align:top;padding:9px 6px;border-bottom:1px solid
 thead th{font-size:12px;color:#3F5A4C;background:#F1F4EF}
 .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
 .study{background:#DCEFE4;color:#14482F}.proxy{background:#FBE7D6;color:#8A3B0B}.todo{background:#ECEDEA;color:#4A514C}.need{background:#EDE4F7;color:#4B2A7A}.mkt{background:#DDE9F5;color:#1D4466}
-.form{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px 12px;align-items:start;font-size:13px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:14px 16px;align-items:start;font-size:13px}
 .form label{font-weight:500;line-height:1.35}
 .form label .src{font-weight:400}
+.form .wide{grid-column:1/-1}
+.form label.wide{margin-bottom:-6px}
 .form input,.form select{width:100%;font:14px Inter,sans-serif;min-height:36px;padding:4px 8px;border:1px solid #B9C2BB;border-radius:8px;background:#fff;color:#17201B}
 .form input:focus-visible,.form select:focus-visible,input[type=range]:focus-visible{outline:3px solid #F2B84B;outline-offset:1px}
-.form h3{grid-column:1/-1;margin:8px 0 0;font-size:14px;color:#123A2B;border-top:1px solid #E6E8E3;padding-top:12px}
-.slider{display:flex;flex-direction:column;gap:4px}
+.form h3{grid-column:1/-1;margin:6px 0 -2px;font-size:14px;color:#123A2B;border-top:1px solid #E6E8E3;padding-top:12px}
+.slider{display:flex;flex-direction:column;gap:8px}
+.slider label{line-height:1.4}
+#scOut{display:flex;flex-direction:column;gap:20px}
+#scOut table{margin-top:8px}
+.form{padding:12px 0 4px}
+details{border-top:1px solid #E6E8E3;border-bottom:1px solid #E6E8E3;padding:6px 0}
 .slider input{width:100%;accent-color:#1E5B43}
 .slider b{font-size:15px}
-.verdict{border-radius:10px;background:#F1F4EF;border:1px solid #CFE5D4;padding:12px 14px;font-size:14px}
-.verdict b{font-size:18px}
-.needs{border:1px solid #D9C9EE;background:#FAF7FD;border-radius:10px;padding:12px 14px}
-.needs h3{margin:0 0 6px;font-size:14px;color:#4B2A7A}
-.needs li{margin-bottom:4px}
+.verdict{border-radius:10px;background:#F1F4EF;border:1px solid #CFE5D4;padding:14px 16px;font-size:14px;line-height:1.5}
+.verdict b{font-size:17px;white-space:nowrap}
+.needs{border:1px solid #D9C9EE;background:#FAF7FD;border-radius:10px;padding:14px 16px}
+.needs li{line-height:1.45}
+.needs h3{margin:0 0 10px;font-size:14px;color:#4B2A7A}
+.needs li{margin-bottom:8px}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.cur td,tr.cur th{background:#FFF6E0}
-details summary{cursor:pointer;font-weight:600;font-size:14px;color:#123A2B;min-height:32px;display:flex;align-items:center}
+details summary{cursor:pointer;font-weight:600;font-size:14px;color:#123A2B;min-height:40px;display:flex;align-items:center;line-height:1.35}
 .src{display:block;font-size:11px;color:#5C665F;margin-top:3px}
 .legend{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .legend div{display:flex;align-items:center;gap:8px}
@@ -388,10 +398,10 @@ function scenario(site) {
     if (r[0] === 'h') return `<h3>${r[1]}</h3>`;
     const [id, label, def, step, need, note] = r;
     let ctl;
-    if (id === 'sector') ctl = `<select id="sc_sector"><option value="med">Median (S$${fmt(B2_MED, 0)})</option>${B2.slice(1).map((v, i) => `<option value="${i + 1}">Sector ${i + 1} (S$${fmt(v, 0)})</option>`).join('')}</select>`;
-    else if (id === 'cover') ctl = `<select id="sc_cover">${Object.entries(COVER).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select>`;
+    if (id === 'sector') ctl = `<select class="wide" id="sc_sector"><option value="med">Median (S$${fmt(B2_MED, 0)})</option>${B2.slice(1).map((v, i) => `<option value="${i + 1}">Sector ${i + 1} (S$${fmt(v, 0)})</option>`).join('')}</select>`;
+    else if (id === 'cover') ctl = `<select class="wide" id="sc_cover">${Object.entries(COVER).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select>`;
     else ctl = `<input id="sc_${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${def}">`;
-    return `<label for="sc_${id}">${esc(label)}${need ? ` <span class="chip need">Needs info</span>` : ''}${note || id === 'cstock' ? `<span class="src" id="note_${id}">${esc(id === 'cstock' ? COVER.sec.src : note)}</span>` : ''}</label>${ctl}`;
+    return `<label for="sc_${id}"${id === 'sector' || id === 'cover' ? ' class="wide"' : ''}>${esc(label)}${need ? ` <span class="chip need">Needs info</span>` : ''}${note || id === 'cstock' ? `<span class="src" id="note_${id}">${esc(id === 'cstock' ? COVER.sec.src : note)}</span>` : ''}</label>${ctl}`;
   };
   panel.innerHTML = `<h2>Test a development</h2>
   <p class="sub">${esc(site.name)} · ${fmt(site.ha, 1)} ha${site.pas && site.pas.length ? ' · ' + esc(site.pas.join(', ')) : ''}</p>
@@ -415,6 +425,8 @@ function scenario(site) {
   scRender();
   panel.scrollTop = 0;
 }
+const short = v => v >= 1e12 ? `S$${fmt(v / 1e12, 1)}tn` : v >= 1e9 ? `S$${fmt(v / 1e9, v >= 1e11 ? 0 : 1)}bn` : v >= 1e6 ? `S$${fmt(v / 1e6, v >= 1e8 ? 0 : 1)}m` : v >= 1e3 ? `S$${fmt(v / 1e3, 0)}k` : `S$${fmt(v, 0)}`;
+const range = (a, b) => `${short(a)}–${short(b).replace('S$', '')}`;
 const money = v => v >= 1e9 ? `S$${fmt(v / 1e9, 2)} billion` : v >= 1e6 ? `S$${fmt(v / 1e6, 1)} million` : `S$${fmt(v, 0)}`;
 function scCalc(retain) {
   const s = sc, cleared = s.site.ha * (1 - retain / 100);
@@ -438,7 +450,7 @@ function scRender() {
   const rows = [
     ['Development land value', `${money(c.land)}`, 'mkt', 'LBC rate × GFA', `S$${fmt(c.rate, 0)} per m² GFA × ${fmt(c.homes * s.gfa, 0)} m². Needs: whether the table rates already include LBC’s 70% charge, and the Chief Valuer’s lower land price for HDB use`],
     ['Carbon released', c.carbon == null ? 'No carbon figure for this cover' : `${money(c.carbon)}`, c.carbon == null ? 'need' : 'proxy', c.carbon == null ? 'Needs info' : null, c.tco2 == null ? '' : `${fmt(c.tco2, 0)} t CO₂e, one-off, at the carbon tax`],
-    ['Runoff the PUB cap does not cover', `${money(c.resid * 1200)}–${money(c.resid * 6000).replace('S$', '')}`, 'proxy', null, `${fmt(c.resid, 0)} m³ per design storm between the land’s runoff and PUB’s 0.55 cap, priced at detention tank cost. The development must hold back the rest itself`],
+    ['Runoff the PUB cap does not cover', range(c.resid * 1200, c.resid * 6000), 'proxy', null, `${fmt(c.resid, 0)} m³ per design storm between the land’s runoff and PUB’s 0.55 cap, priced at detention tank cost. The development must hold back the rest itself`],
     ['Cooling', s.cool ? money(s.cool * c.cleared * c.pvf) : 'Not valued', s.cool ? 'need' : 'todo', s.cool ? 'Your input' : null, 'Present value over the years counted'],
     ['Recreation', s.rec ? money(s.rec * c.cleared * c.pvf) : 'Not valued', s.rec ? 'need' : 'todo', s.rec ? 'Your input' : null, 'Present value over the years counted'],
     ['Biodiversity and ecological connectivity', 'Not priced', 'todo', null, 'Shown by the EIA rating and NParks’ Ecological Profiling corridors, not in S$'],
@@ -447,12 +459,12 @@ function scRender() {
   const LB = {study: 'Singapore study', proxy: 'Proxy, no study', todo: 'Not yet modelled', need: 'Needs info', mkt: 'Market proxy'};
   const steps = [...new Set([0, 35, 45, 66, 100, s.retain])].sort((a, b) => a - b);
   document.getElementById('scOut').innerHTML = `
-  <div class="kpis"><div class="kpi"><b>${fmt(c.homes, 0)}</b><span>homes</span></div><div class="kpi"><b>${money(c.land).replace(' billion', 'bn').replace(' million', 'm')}</b><span>development land value</span></div><div class="kpi"><b>${money(c.lo).replace(' billion', 'bn').replace(' million', 'm')}–${money(c.hi).replace('S$', '').replace(' billion', 'bn').replace(' million', 'm')}</b><span>nature loss that has an S$ figure</span></div></div>
+  <div class="kpis sc"><div class="kpi"><b>${fmt(c.homes, 0)}</b><span>homes</span></div><div class="kpi"><b>${short(c.land)}</b><span>development land value</span></div><div class="kpi"><b>${range(c.lo, c.hi)}</b><span>nature loss with an S$ figure</span></div></div>
   ${c.cleared > 0 ? `<div class="verdict">Building wins on the figures here unless the services with no S$ figure are worth more than <b>${money(sw)} per ha per year</b> on the ${fmt(c.cleared, 1)} ha cleared.${BT_REC ? ` For scale, Bukit Timah’s recreation value is about S$${fmt(BT_REC[0] / 1000, 0)}–${fmt(BT_REC[1] / 1000, 0)}k per ha per year.` : ''} The tool does not decide; it shows how large the unpriced values would need to be.</div>` : '<div class="verdict">The whole site is kept, so nothing is built and nothing is lost.</div>'}
   <table><thead><tr><th scope="col">Item</th><th scope="col">S$ (at ${s.retain}% kept)</th></tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${esc(r[0])}<span class="src">${esc(r[4])}</span></th><td><strong>${esc(r[1])}</strong><br><span class="chip ${r[2]}">${esc(r[3] || LB[r[2]])}</span></td></tr>`).join('')}</tbody></table>
   <div><strong>Trade-off by share kept</strong>
-  <table><thead><tr><th scope="col">Kept</th><th scope="col" class="num">Homes</th><th scope="col" class="num">Land value</th><th scope="col" class="num">Priced nature loss</th></tr></thead><tbody>${steps.map(k => { const x = scCalc(k); return `<tr class="${k === s.retain ? 'cur' : ''}"><th scope="row">${k}%</th><td class="num">${fmt(x.homes, 0)}</td><td class="num">${money(x.land).replace(' billion', 'bn').replace(' million', 'm')}</td><td class="num">${money(x.lo).replace(' billion', 'bn').replace(' million', 'm')}–${money(x.hi).replace('S$', '').replace(' billion', 'bn').replace(' million', 'm')}</td></tr>`; }).join('')}</tbody></table>
-  <p class="note">Priced nature loss per home: ${c.homes ? `${money(c.lo / c.homes)}–${money(c.hi / c.homes).replace('S$', '')}` : 'n/a'}. Every hectare counts the same here, so this ratio does not change with the share kept. In reality which part is kept matters more than how much; that needs a spatial model of corridors and forest edges.</p></div>
+  <table><thead><tr><th scope="col">Kept</th><th scope="col" class="num">Homes</th><th scope="col" class="num">Land value</th><th scope="col" class="num">Priced nature loss</th></tr></thead><tbody>${steps.map(k => { const x = scCalc(k); return `<tr class="${k === s.retain ? 'cur' : ''}"><th scope="row">${k}%</th><td class="num">${fmt(x.homes, 0)}</td><td class="num">${short(x.land)}</td><td class="num">${range(x.lo, x.hi)}</td></tr>`; }).join('')}</tbody></table>
+  <p class="note" style="margin-top:10px">Priced nature loss per home: ${c.homes ? `${money(c.lo / c.homes)}–${money(c.hi / c.homes).replace('S$', '')}` : 'n/a'}. Every hectare counts the same here, so this ratio does not change with the share kept. In reality which part is kept matters more than how much; that needs a spatial model of corridors and forest edges.</p></div>
   <div class="needs"><h3>More specific information needed</h3><ul class="plain">
   <li><strong>Site boundary and land cover:</strong> run the open ecosystem map (Gaw et al., 2019) for the drawn site instead of picking one cover type; it stops at 2018 imagery.</li>
   <li><strong>LBC sector:</strong> SLA’s sector Maps A and B are PDFs. Digitising them would let the tool pick the rate from the site.</li>
