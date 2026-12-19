@@ -84,10 +84,10 @@ ul.plain{margin:0;padding-left:18px;font-size:13px}
 <h2 id="aboutTitle">About this prototype</h2>
 
 <h3>Summary</h3>
-<p>Planners at URA, PUB, HDB and NParks weigh costed development and drains against green land with no figure attached. Build a site-level ecosystem services profile for them first. It would run existing open models (NCS2020, InVEST) on Singapore’s open ecosystem map and show cooling, runoff, carbon, air quality, recreation and social value for any site, in physical units with S$ where a local study exists and a labelled proxy where none does.</p>
-<p>The pieces exist but are scattered. NUS and ETH researchers have published Singapore values, such as S$47.14 million a year in energy savings from urban cooling (Ramsay et al., 2025). No agency values ecosystem services explicitly today (Carrasco, 2024). The same pipeline can later support scenario comparison and a yearly green account.</p>
+<p>Planners at URA, PUB, HDB and NParks weigh costed development and drains against green land with no figure attached. This project aims to build a site-level ecosystem services profile for Singapore to value ecosystem services explicitly, which is not done today (Carrasco, 2024). It would run existing open models (NCS2020, InVEST) on Singapore’s open ecosystem map and show cooling, runoff, carbon, air quality, recreation and social value for any site, in physical units with S$ where there are local studies already done, and a labelled proxy in the absence of studies.</p>
+<p>The pieces exist but are scattered. NUS and ETH researchers have published Singapore values, such as S$47.14 million a year in energy savings from urban cooling (Ramsay et al., 2025). The same pipeline can later support scenario comparison and a yearly green account.</p>
 
-<h3>Problems agencies face</h3>
+<h3>Hypothesised problems that agencies face</h3>
 <p>Agencies that plan land and infrastructure make trade-offs where development and grey infrastructure carry costed figures and nature carries none. The pain points below come from published Singapore sources. Each needs confirming in planner interviews.</p>
 <div class="tw"><table>
 <thead><tr><th scope="col">Agency and decision</th><th scope="col">Pain point</th><th scope="col">Evidence</th><th scope="col">What the tool gives</th></tr></thead>
@@ -119,9 +119,28 @@ ul.plain{margin:0;padding-left:18px;font-size:13px}
 <tr><th scope="row">Air quality</th><td>PM10 removal by vegetation</td><td>kg PM10 removed per year</td></tr>
 <tr><th scope="row">Coastal protection and erosion control</th><td>Sea-level rise on a low-lying island; mangroves attenuate waves</td><td>m of coast protected; tonnes of soil retained</td></tr>
 </tbody></table></div>
-<p>Food, wood and other provisioning services rated lowest in the same survey and can be left out of a first version. Treat biodiversity as the condition that sustains these services; NParks’ Biodiversity Impact Assessment guidelines already cover it.</p>
+<p>Food, wood and other provisioning services rated lowest in the same survey and can be left out of a first version. Treat biodiversity as the condition that sustains these services; this is already covered in NParks’ Biodiversity Impact Assessment guidelines.</p>
 </div>
-</section>
+
+<h3>Sources</h3>
+<ul>
+  <li>Grêt-Regamey, A. et al. (2025). The pluralistic natural capital values of a tropical city. Ecosystem Services 76, 101774. doi:10.1016/j.ecoser.2025.101774. Full text read.</li>
+  <li>Ramsay, E.E. et al. (2025). Assessing a decision-support tool to estimate the cooling potential and economic savings from urban vegetation in Singapore. Sustainable Cities and Society 125, 106337. Abstract read.</li>
+  <li>Jaung, W., Carrasco, L.R. (2020). Travel cost analysis of an urban protected area and parks in Singapore: a mobile phone data application. Journal of Environmental Management 261, 110238. Abstract read.</li>
+  <li>Jaung, W. et al. (2020). Temperature and air pollution reductions by urban green spaces are highly valued in a tropical city-state. Urban Forestry & Urban Greening 55, 126827. Metadata only; full text paywalled.</li>
+  <li>Law, A. et al. (2022). Leave no one behind: a case of ecosystem service supply equity in Singapore. Ambio 51, 2118–2136. Full text read.</li>
+  <li>Friess, D.A., Richards, D.R., Phang, V.X.H. (2016). Mangrove forests store high densities of carbon across the tropical urban landscape of Singapore. Urban Ecosystems 19, 795–810. Abstract read.</li>
+  <li>Tan, B.A. et al. (2021). An ecosystem services assessment of plans for Singapore’s first “Forest Town”. Frontiers in Environmental Science 9. Full text read.</li>
+  <li>Gaw, L.Y.-F., Yee, A.T.K., Richards, D.R. (2019). A high-resolution map of Singapore’s terrestrial ecosystems. figshare dataset.</li>
+  <li>Carrasco, L.R. (2024). Pluralistic valuation of ecosystem services in Singapore. World Bank workshop slides.</li>
+  <li>Centre for Liveable Cities (2013). Community in Bloom: giving citizen gardeners room to grow. Urban Solutions, Issue 3.</li>
+  <li>NUS News (2016). Mangroves play key carbon storage role in Singapore.</li>
+  <li>GovTech (2018). How NParks mapped 500,000 trees on TreesSG.</li>
+  <li>SingStat (2026). Consumer Price Index, 2024 as base year, annual (M213801).</li>
+  <li>Meta-analysis of economic values of mangrove ecosystem services.</li>
+</ul>
+  </section>
+  
 <main>
 <div id="map" role="application" aria-label="Map of Singapore"></div>
 <aside id="panel" aria-live="polite"></aside>
