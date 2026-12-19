@@ -36,7 +36,24 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;vertical-align:top;padding:9px 6px;border-bottom:1px solid #E6E8E3}
 thead th{font-size:12px;color:#3F5A4C;background:#F1F4EF}
 .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
-.study{background:#DCEFE4;color:#14482F}.proxy{background:#FBE7D6;color:#8A3B0B}.todo{background:#ECEDEA;color:#4A514C}
+.study{background:#DCEFE4;color:#14482F}.proxy{background:#FBE7D6;color:#8A3B0B}.todo{background:#ECEDEA;color:#4A514C}.need{background:#EDE4F7;color:#4B2A7A}.mkt{background:#DDE9F5;color:#1D4466}
+.form{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px 12px;align-items:start;font-size:13px}
+.form label{font-weight:500;line-height:1.35}
+.form label .src{font-weight:400}
+.form input,.form select{width:100%;font:14px Inter,sans-serif;min-height:36px;padding:4px 8px;border:1px solid #B9C2BB;border-radius:8px;background:#fff;color:#17201B}
+.form input:focus-visible,.form select:focus-visible,input[type=range]:focus-visible{outline:3px solid #F2B84B;outline-offset:1px}
+.form h3{grid-column:1/-1;margin:8px 0 0;font-size:14px;color:#123A2B;border-top:1px solid #E6E8E3;padding-top:12px}
+.slider{display:flex;flex-direction:column;gap:4px}
+.slider input{width:100%;accent-color:#1E5B43}
+.slider b{font-size:15px}
+.verdict{border-radius:10px;background:#F1F4EF;border:1px solid #CFE5D4;padding:12px 14px;font-size:14px}
+.verdict b{font-size:18px}
+.needs{border:1px solid #D9C9EE;background:#FAF7FD;border-radius:10px;padding:12px 14px}
+.needs h3{margin:0 0 6px;font-size:14px;color:#4B2A7A}
+.needs li{margin-bottom:4px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cur td,tr.cur th{background:#FFF6E0}
+details summary{cursor:pointer;font-weight:600;font-size:14px;color:#123A2B;min-height:32px;display:flex;align-items:center}
 .src{display:block;font-size:11px;color:#5C665F;margin-top:3px}
 .legend{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .legend div{display:flex;align-items:center;gap:8px}
@@ -200,7 +217,8 @@ function home() {
   <p class="sub">${fmt(PARKS.features.length, 0)} NParks sites covering ${fmt(totalHa, 0)} ha, of which ${fmt(resHa, 0)} ha are nature reserves.</p>
   ${legend}
   <p style="margin:0">Click a park to see what it does for people and what each figure rests on. Or draw your own site boundary.</p>
-  <div class="tools"><button type="button" class="btn primary" data-act="draw">Draw a site</button></div>
+  <div class="tools"><button type="button" class="btn primary" data-act="draw">Draw a site</button><button type="button" class="btn" data-act="maju">Test a development: Maju Forest</button></div>
+  <p class="note">To test a development on your own site, draw it, then choose “Test a development here”.</p>
   ${FOOT}`;
 }
 
@@ -314,18 +332,143 @@ function finishDraw() {
   const names = [...hitPark.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const pas = [...hitPA.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
   const rows = services({id: '', n: ''});
+  lastSite = {ha, name: 'Drawn site', pas, share, resShare: inside ? res / inside : 0};
   panel.innerHTML = `<h2>Drawn site</h2>
   <p class="sub">${fmt(ha, 1)} ha · ${esc(pas.join(', ') || 'Outside planning areas')}</p>
   <div class="kpis"><div class="kpi"><b>${fmt(ha * share, 1)}</b><span>ha inside parks and reserves</span></div><div class="kpi"><b>${fmt(100 * share, 0)}%</b><span>of the site</span></div><div class="kpi"><b>${fmt(ha * (inside ? res / inside : 0), 1)}</b><span>ha of nature reserve</span></div></div>
   ${names.length ? `<div><strong>Parks inside the site</strong><ul class="plain">${names.map(n => `<li>${esc(n[0])}</li>`).join('')}</ul></div>` : '<p style="margin:0">No NParks park or reserve falls inside this site.</p>'}
   <p style="margin:0">Once NCS2020 and InVEST run on the ecosystem map, each service below gets a figure for this boundary. Until then the table shows the rate or method that would apply.</p>
   ${table(rows)}
-  <div class="tools"><button type="button" class="btn primary" data-act="draw">Draw another site</button><button type="button" class="btn" data-act="home">Back to overview</button></div>
+  <div class="tools"><button type="button" class="btn primary" data-act="scen">Test a development here</button><button type="button" class="btn" data-act="draw">Draw another site</button><button type="button" class="btn" data-act="home">Back to overview</button></div>
   <p class="note">Overlap estimated from a ${N} × ${N} sample grid.</p>${FOOT}`;
 }
+// ---------- Option B: test a development (scenario comparison) ----------
+let lastSite = null;
+const MAJU = {ha: 23, name: 'Maju Forest, Sunset Way (test case)', pas: ['Clementi'], maju: true};
+// LBC Table of Rates, Use Group B2 (non-landed residential), S$ per m² GFA, 1 Sep 2026 to 28 Feb 2027 (SLA). Index = sector number.
+const B2 = [null, ...'11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 11340 13020 12110 12110 12110 13720 9590 9590 9590 9590 8820 8820 8820 8820 8820 9590 10430 12110 13160 14350 13720 14560 14560 14560 14560 15540 14560 14560 13090 13090 13090 9800 11410 10430 10360 10010 9940 9520 9520 10010 10360 10290 12110 12110 13300 12110 8540 11130 13720 14560 13160 13160 14350 12110 10290 10010 10150 10010 11200 8190 10150 10010 10150 10010 10150 10150 10010 10150 10010 10010 11410 9800 9800 11340 10220 8750 11340 9730 10780 9450 7700 7560 7630 9450 8190 10500 10500 7630 7560 8540 11900 11900 10500 9800 9100 8750 7560 7560 1155 12110 1155'.split(' ').map(Number)];
+const B2_MED = (() => { const v = B2.slice(1).filter(x => x > 2000).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; })();
+const COVER = {
+  sec: {n: 'Secondary forest', c: 274, src: 'Ngo et al. (2013): 60-year-old native secondary forest, Bukit Timah, incl. soil to 3 m. Exotic-dominated forest such as Maju is likely lower'},
+  man: {n: 'Mangrove', c: 469, src: 'Friess et al. (2016): 450,572 Mg C over about 960 ha, incl. soil'},
+  scrub: {n: 'Scrub and grassland', c: null, src: 'No Singapore figure found'},
+  park: {n: 'Managed park', c: null, src: 'No Singapore figure found'}
+};
+const BT = PARKS.features.find(f => f.properties.id === 'NRNP03');
+const BT_REC = BT ? [6.9e6 / BT.properties.ha, 9.1e6 / BT.properties.ha] : null;
+// Inputs: [id, label, default, step, needsInfo, note]
+const SC_IN = [
+  ['h', 'Development'],
+  ['dens', 'Homes per hectare cleared', 316, 1, true, 'Calibrated to Maju’s revised plan: about 4,000 homes on about 12.7 ha cleared (HDB, Oct 2026). Needs HDB’s planned density for the site'],
+  ['gfa', 'Gross floor area per home (m²)', 100, 1, true, 'Placeholder. Needs HDB’s average GFA per unit including common areas'],
+  ['sector', 'LBC sector (S$ per m² GFA, B2 non-landed residential)', 'med', null, true, 'SLA rates from 1 Sep 2026. Pick the site’s sector from SLA’s sector Maps A and B; the default is the islandwide median'],
+  ['h', 'Carbon'],
+  ['cover', 'Land cover to be cleared', 'sec', null, true, 'Needs the open ecosystem map (Gaw et al., 2019) or the EIA baseline for the site'],
+  ['cstock', 'Carbon stock (t C per ha)', 274, 1, false, ''],
+  ['crel', 'Share of stock released on clearing (%)', 100, 5, true, 'Upper bound. Needs a figure for soil carbon kept under buildings and turf'],
+  ['cprice', 'Carbon price (S$ per t CO₂e)', 45, 1, false, '2026 carbon tax (NCCS). A policy price, not the social cost of carbon'],
+  ['h', 'Runoff (replacement cost)'],
+  ['cpre', 'Runoff coefficient of the land now', 0.45, 0.01, true, 'Placeholder: PUB’s most pervious listed class. PUB’s Code of Practice gives no value for forest; needs a calibrated figure'],
+  ['storm', 'Design storm rainfall (mm)', 100, 5, true, 'Placeholder. Needs PUB’s 10-year IDF curve (Code of Practice, Appendix 4) for the site’s storm duration'],
+  ['h', 'Services with no S$ figure yet'],
+  ['cool', 'Cooling (S$ per ha per year)', 0, 1000, true, 'Needs an InVEST Urban Cooling run for the site (method: Ramsay et al., 2025)'],
+  ['rec', 'Recreation (S$ per ha per year)', 0, 1000, true, BT_REC ? `Needs visitor data. For scale, Bukit Timah’s published value works out at S$${fmt(BT_REC[0] / 1000, 0)}–${fmt(BT_REC[1] / 1000, 0)}k per ha per year (Jaung and Carrasco, 2020); transferring it to another site is not defensible` : 'Needs visitor data'],
+  ['h', 'Time'],
+  ['disc', 'Discount rate (% a year)', 3, 0.5, true, 'Placeholder. Singapore publishes no social discount rate for land decisions'],
+  ['years', 'Years counted', 99, 1, false, 'Length of an HDB lease']
+];
+let sc = null;
+function scenario(site) {
+  if (!site) return;
+  clearDraw();
+  if (selected) { parks.resetStyle(selected); selected = null; }
+  sc = {site, retain: site.maju ? 45 : 0};
+  SC_IN.forEach(r => { if (r[0] !== 'h') sc[r[0]] = r[2]; });
+  const field = r => {
+    if (r[0] === 'h') return `<h3>${r[1]}</h3>`;
+    const [id, label, def, step, need, note] = r;
+    let ctl;
+    if (id === 'sector') ctl = `<select id="sc_sector"><option value="med">Median (S$${fmt(B2_MED, 0)})</option>${B2.slice(1).map((v, i) => `<option value="${i + 1}">Sector ${i + 1} (S$${fmt(v, 0)})</option>`).join('')}</select>`;
+    else if (id === 'cover') ctl = `<select id="sc_cover">${Object.entries(COVER).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select>`;
+    else ctl = `<input id="sc_${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${def}">`;
+    return `<label for="sc_${id}">${esc(label)}${need ? ` <span class="chip need">Needs info</span>` : ''}${note || id === 'cstock' ? `<span class="src" id="note_${id}">${esc(id === 'cstock' ? COVER.sec.src : note)}</span>` : ''}</label>${ctl}`;
+  };
+  panel.innerHTML = `<h2>Test a development</h2>
+  <p class="sub">${esc(site.name)} · ${fmt(site.ha, 1)} ha${site.pas && site.pas.length ? ' · ' + esc(site.pas.join(', ')) : ''}</p>
+  ${site.resShare > 0.01 ? `<p class="note"><strong>${fmt(site.ha * site.resShare, 1)} ha of this site is in a gazetted nature reserve.</strong> Reserves are protected by law; this test treats all of the site the same.</p>` : ''}
+  ${site.maju ? `<p class="note">Test case: a 23 ha study area. HDB’s revised plan keeps about 10 ha (45%) and builds about 4,000 public homes (HDB, Oct 2026). The site is not drawn on the map.</p>` : ''}
+  <div class="slider"><label for="sc_retain">Share of the site kept as green: <b id="retainOut"></b></label><input id="sc_retain" type="range" min="0" max="100" step="5" value="${sc.retain}"></div>
+  <details><summary>Assumptions (edit any value; purple tags need better information)</summary><div class="form">${SC_IN.map(field).join('')}</div></details>
+  <div id="scOut"></div>
+  <div class="tools"><button type="button" class="btn" data-act="draw">Draw a site</button><button type="button" class="btn" data-act="home">Back to overview</button></div>`;
+  panel.querySelectorAll('input,select').forEach(el => el.addEventListener('input', () => {
+    const id = el.id.slice(3);
+    if (id === 'cover') {
+      const c = COVER[el.value];
+      document.getElementById('note_cstock').textContent = c.src;
+      document.getElementById('sc_cstock').value = c.c ?? '';
+      sc.cstock = c.c;
+    }
+    sc[id] = el.tagName === 'SELECT' ? el.value : (el.value === '' ? null : Number(el.value));
+    scRender();
+  }));
+  scRender();
+  panel.scrollTop = 0;
+}
+const money = v => v >= 1e9 ? `S$${fmt(v / 1e9, 2)} billion` : v >= 1e6 ? `S$${fmt(v / 1e6, 1)} million` : `S$${fmt(v, 0)}`;
+function scCalc(retain) {
+  const s = sc, cleared = s.site.ha * (1 - retain / 100);
+  const rate = s.sector === 'med' ? B2_MED : B2[+s.sector];
+  const homes = cleared * (s.dens || 0);
+  const land = homes * (s.gfa || 0) * rate;
+  const tco2 = s.cstock == null ? null : cleared * s.cstock * (s.crel / 100) * 44 / 12;
+  const carbon = tco2 == null ? null : tco2 * s.cprice;
+  const resid = Math.max(0, 0.55 - (s.cpre ?? 0.55)) * (s.storm / 1000) * cleared * 1e4; // m³ per design storm not covered by PUB's 0.55 cap
+  const r = s.disc / 100, n = s.years;
+  const pvf = r > 0 ? (1 - Math.pow(1 + r, -n)) / r : n;
+  const annual = ((s.cool || 0) + (s.rec || 0)) * cleared;
+  const flows = annual * pvf;
+  const lo = (carbon || 0) + resid * 1200 + flows, hi = (carbon || 0) + resid * 6000 + flows;
+  return {cleared, rate, homes, land, tco2, carbon, resid, flows, lo, hi, pvf};
+}
+function scRender() {
+  const s = sc, c = scCalc(s.retain);
+  document.getElementById('retainOut').textContent = `${s.retain}% (${fmt(s.site.ha * s.retain / 100, 1)} ha kept, ${fmt(c.cleared, 1)} ha cleared)`;
+  const sw = c.cleared > 0 ? Math.max(0, (c.land - (c.lo + c.hi) / 2) / c.cleared / c.pvf) : 0;
+  const rows = [
+    ['Development land value', `${money(c.land)}`, 'mkt', 'LBC rate × GFA', `S$${fmt(c.rate, 0)} per m² GFA × ${fmt(c.homes * s.gfa, 0)} m². Needs: whether the table rates already include LBC’s 70% charge, and the Chief Valuer’s lower land price for HDB use`],
+    ['Carbon released', c.carbon == null ? 'No carbon figure for this cover' : `${money(c.carbon)}`, c.carbon == null ? 'need' : 'proxy', c.carbon == null ? 'Needs info' : null, c.tco2 == null ? '' : `${fmt(c.tco2, 0)} t CO₂e, one-off, at the carbon tax`],
+    ['Runoff the PUB cap does not cover', `${money(c.resid * 1200)}–${money(c.resid * 6000).replace('S$', '')}`, 'proxy', null, `${fmt(c.resid, 0)} m³ per design storm between the land’s runoff and PUB’s 0.55 cap, priced at detention tank cost. The development must hold back the rest itself`],
+    ['Cooling', s.cool ? money(s.cool * c.cleared * c.pvf) : 'Not valued', s.cool ? 'need' : 'todo', s.cool ? 'Your input' : null, 'Present value over the years counted'],
+    ['Recreation', s.rec ? money(s.rec * c.cleared * c.pvf) : 'Not valued', s.rec ? 'need' : 'todo', s.rec ? 'Your input' : null, 'Present value over the years counted'],
+    ['Biodiversity and ecological connectivity', 'Not priced', 'todo', null, 'Shown by the EIA rating and NParks’ Ecological Profiling corridors, not in S$'],
+    ['Air quality, social value', 'Not valued', 'todo', null, 'NCS2020 PM10 model and programme records needed']
+  ];
+  const LB = {study: 'Singapore study', proxy: 'Proxy, no study', todo: 'Not yet modelled', need: 'Needs info', mkt: 'Market proxy'};
+  const steps = [...new Set([0, 35, 45, 66, 100, s.retain])].sort((a, b) => a - b);
+  document.getElementById('scOut').innerHTML = `
+  <div class="kpis"><div class="kpi"><b>${fmt(c.homes, 0)}</b><span>homes</span></div><div class="kpi"><b>${money(c.land).replace(' billion', 'bn').replace(' million', 'm')}</b><span>development land value</span></div><div class="kpi"><b>${money(c.lo).replace(' billion', 'bn').replace(' million', 'm')}–${money(c.hi).replace('S$', '').replace(' billion', 'bn').replace(' million', 'm')}</b><span>nature loss that has an S$ figure</span></div></div>
+  ${c.cleared > 0 ? `<div class="verdict">Building wins on the figures here unless the services with no S$ figure are worth more than <b>${money(sw)} per ha per year</b> on the ${fmt(c.cleared, 1)} ha cleared.${BT_REC ? ` For scale, Bukit Timah’s recreation value is about S$${fmt(BT_REC[0] / 1000, 0)}–${fmt(BT_REC[1] / 1000, 0)}k per ha per year.` : ''} The tool does not decide; it shows how large the unpriced values would need to be.</div>` : '<div class="verdict">The whole site is kept, so nothing is built and nothing is lost.</div>'}
+  <table><thead><tr><th scope="col">Item</th><th scope="col">S$ (at ${s.retain}% kept)</th></tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${esc(r[0])}<span class="src">${esc(r[4])}</span></th><td><strong>${esc(r[1])}</strong><br><span class="chip ${r[2]}">${esc(r[3] || LB[r[2]])}</span></td></tr>`).join('')}</tbody></table>
+  <div><strong>Trade-off by share kept</strong>
+  <table><thead><tr><th scope="col">Kept</th><th scope="col" class="num">Homes</th><th scope="col" class="num">Land value</th><th scope="col" class="num">Priced nature loss</th></tr></thead><tbody>${steps.map(k => { const x = scCalc(k); return `<tr class="${k === s.retain ? 'cur' : ''}"><th scope="row">${k}%</th><td class="num">${fmt(x.homes, 0)}</td><td class="num">${money(x.land).replace(' billion', 'bn').replace(' million', 'm')}</td><td class="num">${money(x.lo).replace(' billion', 'bn').replace(' million', 'm')}–${money(x.hi).replace('S$', '').replace(' billion', 'bn').replace(' million', 'm')}</td></tr>`; }).join('')}</tbody></table>
+  <p class="note">Priced nature loss per home: ${c.homes ? `${money(c.lo / c.homes)}–${money(c.hi / c.homes).replace('S$', '')}` : 'n/a'}. Every hectare counts the same here, so this ratio does not change with the share kept. In reality which part is kept matters more than how much; that needs a spatial model of corridors and forest edges.</p></div>
+  <div class="needs"><h3>More specific information needed</h3><ul class="plain">
+  <li><strong>Site boundary and land cover:</strong> run the open ecosystem map (Gaw et al., 2019) for the drawn site instead of picking one cover type; it stops at 2018 imagery.</li>
+  <li><strong>LBC sector:</strong> SLA’s sector Maps A and B are PDFs. Digitising them would let the tool pick the rate from the site.</li>
+  <li><strong>HDB land value:</strong> HDB pays a Chief Valuer “fair market value” below private land prices. The B2 rate overstates land value for public housing.</li>
+  <li><strong>LBC basis:</strong> LBC is about 70% of the uplift in land value. Confirm with SLA whether table rates are the full value or the charge.</li>
+  <li><strong>Next-best site:</strong> if homes could go on a brownfield site instead, the real cost of keeping is the extra cost of that site, not the full land value.</li>
+  <li><strong>Runoff:</strong> a runoff coefficient for Singapore forest and PUB’s design rainfall for the site.</li>
+  <li><strong>Cooling, recreation, air quality:</strong> InVEST and NCS2020 runs for the site, and NParks visitor data.</li>
+  <li><strong>Corridors and edges:</strong> NParks’ Ecological Profiling Exercise layers (not open) to show which part of the site should be kept.</li>
+  <li><strong>Discount rate:</strong> the rate MND or MOF would use for land decisions.</li></ul></div>
+  <p class="note">Figures are indicative and use different methods; proxies are not backed by a valuation study. LBC rates transcribed from SLA’s September 2026 table; check against the source before quoting.</p>`;
+}
+
 panel.addEventListener('click', e => {
   const a = e.target.closest('[data-act]')?.dataset.act;
-  if (a === 'draw') startDraw(); else if (a === 'finish') finishDraw(); else if (a === 'home') { if (selected) { parks.resetStyle(selected); selected = null; } home(); }
+  if (a === 'scen') scenario(lastSite); else if (a === 'maju') scenario(MAJU); else if (a === 'draw') startDraw(); else if (a === 'finish') finishDraw(); else if (a === 'home') { if (selected) { parks.resetStyle(selected); selected = null; } home(); }
 });
 
 parks.addTo(map);
