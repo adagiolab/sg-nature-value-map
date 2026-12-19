@@ -1,6 +1,6 @@
-# Singapore nature value map (prototype)
+# Singapore Nature Value Map
 
-Map prototype for option A of the "Valuing nature in Singapore" concept: a site-level ecosystem services profile for planners.
+A site-level ecosystem services profile for planners.
 
 - NParks park and nature reserve boundaries (January 2026)
 - URA planning areas (Master Plan 2019)
